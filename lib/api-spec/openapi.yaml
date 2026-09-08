@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: intelligence
+    description: Network intelligence dashboard operations
 paths:
   /healthz:
     get:
@@ -24,7 +26,146 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /overview:
+    get:
+      operationId: getOverview
+      tags: [intelligence]
+      summary: Get dashboard overview
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardOverview"
+  /graph:
+    get:
+      operationId: getGraph
+      tags: [intelligence]
+      summary: Get the investigation network graph
+      parameters:
+        - $ref: "#/components/parameters/Month"
+        - name: removedNodeId
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Graph nodes and relationships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraphData"
+  /entities:
+    get:
+      operationId: listEntities
+      tags: [intelligence]
+      summary: List resolved entities
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Entity"
+  /entities/{id}:
+    get:
+      operationId: getEntity
+      tags: [intelligence]
+      summary: Get entity evidence chain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entity evidence chain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceChain"
+        "404":
+          description: Entity not found
+  /cases:
+    get:
+      operationId: listCases
+      tags: [intelligence]
+      summary: List interconnected cases
+      responses:
+        "200":
+          description: Case list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaseSummary"
+  /activity:
+    get:
+      operationId: listActivity
+      tags: [intelligence]
+      summary: Get recent audit activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+  /demo/seed:
+    post:
+      operationId: seedDemoDataset
+      tags: [intelligence]
+      summary: Load the SIH demo dataset
+      responses:
+        "200":
+          description: Seed result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedResult"
+  /copilot/query:
+    post:
+      operationId: runCopilotQuery
+      tags: [intelligence]
+      summary: Query the investigator copilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotQueryInput"
+      responses:
+        "200":
+          description: Copilot result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CopilotResult"
 components:
+  parameters:
+    Month:
+      name: month
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 8
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +174,196 @@ components:
           type: string
       required:
         - status
+    DashboardOverview:
+      type: object
+      required: [caseCount, entityCount, sourceCount, bridgeCount, corroborationRate, riskTrend, communityBreakdown, prioritySubjects, recentActivity]
+      properties:
+        caseCount: { type: integer }
+        entityCount: { type: integer }
+        sourceCount: { type: integer }
+        bridgeCount: { type: integer }
+        corroborationRate: { type: number }
+        riskTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        communityBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityBreakdown"
+        prioritySubjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrioritySubject"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+    TrendPoint:
+      type: object
+      required: [month, label, entities, connections]
+      properties:
+        month: { type: integer }
+        label: { type: string }
+        entities: { type: integer }
+        connections: { type: integer }
+    CommunityBreakdown:
+      type: object
+      required: [name, count, color]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+        color: { type: string }
+    PrioritySubject:
+      type: object
+      required: [id, name, type, score, signal, connections]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string }
+        score: { type: number }
+        signal: { type: string }
+        connections: { type: integer }
+    GraphData:
+      type: object
+      required: [nodes, edges, month, totalNodes, totalEdges, communities, fragmentation]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphEdge"
+        month: { type: integer }
+        totalNodes: { type: integer }
+        totalEdges: { type: integer }
+        communities: { type: integer }
+        fragmentation: { type: number }
+    GraphNode:
+      type: object
+      required: [id, label, type, x, y, degree, betweenness, pageRank, priorityScore, community, bridge]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        type: { type: string }
+        x: { type: number }
+        y: { type: number }
+        degree: { type: integer }
+        betweenness: { type: number }
+        pageRank: { type: number }
+        priorityScore: { type: number }
+        community: { type: integer }
+        bridge: { type: boolean }
+    GraphEdge:
+      type: object
+      required: [id, source, target, relationship, weight, confidence, evidenceCount, month]
+      properties:
+        id: { type: string }
+        source: { type: string }
+        target: { type: string }
+        relationship: { type: string }
+        weight: { type: number }
+        confidence: { type: number }
+        evidenceCount: { type: integer }
+        month: { type: integer }
+    Entity:
+      type: object
+      required: [id, label, type, aliases, confidence, priorityScore, community, bridge, caseIds]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        type: { type: string }
+        aliases:
+          type: array
+          items: { type: string }
+        confidence: { type: number }
+        priorityScore: { type: number }
+        community: { type: integer }
+        bridge: { type: boolean }
+        caseIds:
+          type: array
+          items: { type: string }
+    EvidenceChain:
+      type: object
+      required: [entity, documents, corroboration, lastSeen, relatedEntities]
+      properties:
+        entity:
+          $ref: "#/components/schemas/Entity"
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceDocument"
+        corroboration: { type: number }
+        lastSeen: { type: string }
+        relatedEntities:
+          type: array
+          items:
+            $ref: "#/components/schemas/RelatedEntity"
+    EvidenceDocument:
+      type: object
+      required: [id, sourceType, title, timestamp, excerpt, confidence, hash]
+      properties:
+        id: { type: string }
+        sourceType: { type: string }
+        title: { type: string }
+        timestamp: { type: string }
+        excerpt: { type: string }
+        confidence: { type: number }
+        hash: { type: string }
+    RelatedEntity:
+      type: object
+      required: [id, label, type, relationship]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        type: { type: string }
+        relationship: { type: string }
+    CaseSummary:
+      type: object
+      required: [id, title, status, lastUpdated, entityCount, sourceCount, priority]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string }
+        lastUpdated: { type: string }
+        entityCount: { type: integer }
+        sourceCount: { type: integer }
+        priority: { type: number }
+    Activity:
+      type: object
+      required: [id, action, actor, timestamp, detail, kind]
+      properties:
+        id: { type: string }
+        action: { type: string }
+        actor: { type: string }
+        timestamp: { type: string }
+        detail: { type: string }
+        kind: { type: string }
+    SeedResult:
+      type: object
+      required: [message, cases, entities, sources]
+      properties:
+        message: { type: string }
+        cases: { type: integer }
+        entities: { type: integer }
+        sources: { type: integer }
+    CopilotQueryInput:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1 }
+    CopilotResult:
+      type: object
+      required: [summary, nodeIds, filters, confidence]
+      properties:
+        summary: { type: string }
+        nodeIds:
+          type: array
+          items: { type: string }
+        filters:
+          type: array
+          items: { type: string }
+        confidence: { type: number }
 

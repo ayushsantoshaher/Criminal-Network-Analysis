@@ -1,0 +1,35 @@
+Create a full-stack, production-ready "AI-Powered Criminal Network Analysis System" (SIH PS 26189) with a dark-mode law enforcement dashboard UI.
+
+### 1. TECH STACK & ARCHITECTURE
+- Backend: Python Node/FastAPI server with SQLite/PostgreSQL, NetworkX (for graph centrality calculations), and fuzzy matching logic (RapidFuzz/Levenshtein).
+- Frontend: React + Tailwind CSS + Cytoscape.js or Vis.js for interactive network graph visualizations.
+
+### 2. CORE FEATURES & FUNCTIONALITY
+
+#### A. Multi-Source Ingestion & Demo Dataset
+- Data Ingestion: Forms and drag-and-drop file upload interface for FIR text reports, CDR CSVs, Financial Transaction logs, and Surveillance reports.
+- Demo Dataset: A prominent "Load SIH Demo Dataset" button that populates the database with 4 interconnected cases (Case #101 to #104), 30+ multi-source entities, and a hidden network bridge ("Person X").
+
+#### B. NLP Entity Extraction & Entity Resolution Engine
+- Entity Extraction: Automatically parse input text to extract entities: `Person`, `Phone`, `Location`, `Vehicle`, `BankAccount`, and `Case`.
+- Entity Resolution: Identify duplicate records (e.g., merging "Rajesh Kumar" and "R. Kumar") and display an `Entity Match Score` (e.g., "92% Confidence") with confirmation controls.
+
+#### C. Interactive Network Graph & Evidence Chain (Explainable AI)
+- Graph Visualization: Render an interactive force-directed graph. Color-code nodes by entity type (`Person`: Red, `Phone`: Blue, `Location`: Green, `Vehicle`: Orange, `BankAccount`: Purple, `Case`: Dark Gray).
+- Evidence Panel: Clicking any node or edge opens an "Evidence Chain Side Panel" showing raw source documents, timestamps, confidence scores, and multi-source corroboration metrics.
+
+#### D. Graph Intelligence & Key Influencer Metrics
+- Analytics Engine: Calculate Degree Centrality, Betweenness Centrality, PageRank, and Louvain Community Detection.
+- Priority Score: Compute an "Investigation Priority Score" (0–100 scale) for individuals (never label anyone as "guilty" or "criminal").
+- Hidden Bridge Detector: Highlight nodes acting as structural connectors between distinct communities.
+
+#### E. Temporal Evolution & What-If Simulation
+- Timeline Slider: Interactive slider at the bottom to filter and animate network expansion month-by-month (Jan -> Aug).
+- What-If Node Removal: A toggle button to "Simulate Removing Node X" that recalculates metrics and visually illustrates graph fragmentation into disconnected sub-networks.
+
+#### F. Investigator Copilot & Security Audit Log
+- Copilot Panel: Natural language query box allowing search (e.g., "Find entities bridging 3 or more networks") and returning filtered graph views.
+- Audit Log View: Table showing user activity, search logs, and simulated SHA-256 evidence integrity hashes.
+
+### 3. INITIAL STEP
+Start by setting up the database models, graph analytics backend, and seeding the SIH Demo Dataset so the web app is immediately clickable and usable upon deployment.
